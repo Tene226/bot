@@ -1,0 +1,85 @@
+{
+  "categories": {
+    "perruques": {
+      "label": "Perruques",
+      "emoji": "👑",
+      "products": {
+        "p001": {
+          "name": "Perruque lisse courte",
+          "price": 15000,
+          "stock": 5,
+          "unit": "pièce",
+          "alert_threshold": 2
+        },
+        "p002": {
+          "name": "Perruque bouclée longue",
+          "price": 25000,
+          "stock": 4,
+          "unit": "pièce",
+          "alert_threshold": 2
+        },
+        "p003": {
+          "name": "Perruque afro naturelle",
+          "price": 20000,
+          "stock": 6,
+          "unit": "pièce",
+          "alert_threshold": 2
+        }
+      }
+    },
+    "extensions": {
+      "label": "Extensions",
+      "emoji": "💫",
+      "products": {
+        "e001": {
+          "name": "Extensions brésil. 18\"",
+          "price": 12000,
+          "stock": 8,
+          "unit": "paquet",
+          "alert_threshold": 3
+        },
+        "e002": {
+          "name": "Extensions indiennes 20\"",
+          "price": 14000,
+          "stock": 7,
+          "unit": "paquet",
+          "alert_threshold": 3
+        },
+        "e003": {
+          "name": "Extensions synthétiques",
+          "price": 5000,
+          "stock": 15,
+          "unit": "paquet",
+          "alert_threshold": 5
+        }
+      }
+    },
+    "accessoires": {
+      "label": "Accessoires",
+      "emoji": "✨",
+      "products": {
+        "a001": {
+          "name": "Bonnet de perruque",
+          "price": 1500,
+          "stock": 20,
+          "unit": "pièce",
+          "alert_threshold": 5
+        },
+        "a002": {
+          "name": "Colle pour perruque",
+          "price": 3000,
+          "stock": 12,
+          "unit": "tube",
+          "alert_threshold": 3
+        },
+        "a003": {
+          "name": "Spray brillance",
+          "price": 4500,
+          "stock": 10,
+          "unit": "flacon",
+          "alert_threshold": 3
+        }
+      }
+    }
+  }
+}

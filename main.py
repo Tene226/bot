@@ -1,11 +1,16 @@
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import PlainTextResponse
+from starlette.middleware.sessions import SessionMiddleware
 
 import config
+from admin.routes import router as admin_router
 from bot.handler import handle_message
 from services.whatsapp import WhatsAppService
 
 app = FastAPI()
+app.add_middleware(SessionMiddleware, secret_key=config.ADMIN_PASSWORD + "_session_key")
+app.include_router(admin_router)
+
 wa = WhatsAppService()
 
 
@@ -36,7 +41,6 @@ async def receive_webhook(request: Request):
         if not phone:
             return PlainTextResponse(content="", status_code=200)
 
-        # Construire un message compatible avec le handler
         message = {
             "type": "text",
             "text": {"body": body},

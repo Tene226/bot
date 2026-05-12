@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Commandes</h1>
+  <span class="text-sm text-gray-500">{{ orders|length }} commande(s)</span>
+</div>
+
+{% if not orders %}
+<div class="bg-white rounded-xl shadow p-8 text-center text-gray-400">Aucune commande.</div>
+{% else %}
+<div class="bg-white rounded-xl shadow overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
+      <tr>
+        <th class="px-4 py-3 text-left">ID</th>
+        <th class="px-4 py-3 text-left">Date</th>
+        <th class="px-4 py-3 text-left">Client</th>
+        <th class="px-4 py-3 text-left">Téléphone</th>
+        <th class="px-4 py-3 text-left">Produits</th>
+        <th class="px-4 py-3 text-right">Total</th>
+        <th class="px-4 py-3 text-center">Statut</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for o in orders %}
+      <tr class="hover:bg-gray-50">
+        <td class="px-4 py-3 font-mono text-xs text-gray-500">{{ o.id }}</td>
+        <td class="px-4 py-3 text-gray-600">{{ o.date }} {{ o.heure }}</td>
+        <td class="px-4 py-3 font-medium">{{ o.nom }}</td>
+        <td class="px-4 py-3 text-gray-600">{{ o.telephone }}</td>
+        <td class="px-4 py-3 text-gray-600 max-w-xs truncate" title="{{ o.produits }}">{{ o.produits }}</td>
+        <td class="px-4 py-3 text-right font-semibold">{{ o.total }} FCFA</td>
+        <td class="px-4 py-3 text-center">
+          {% if o.statut == "Livré" %}
+            <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-medium">{{ o.statut }}</span>
+          {% elif o.statut == "Annulé" %}
+            <span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-medium">{{ o.statut }}</span>
+          {% elif o.statut == "En cours" %}
+            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-medium">{{ o.statut }}</span>
+          {% else %}
+            <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-medium">{{ o.statut }}</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-3">
+          <form method="post" action="/admin/commandes/{{ o.id }}/statut" class="flex gap-2">
+            <select name="statut"
+              class="text-xs border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-gray-400">
+              {% for s in statuts %}
+              <option value="{{ s }}" {% if s == o.statut %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit"
+              class="text-xs bg-gray-900 text-white px-3 py-1 rounded hover:bg-gray-700 transition">
+              OK
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -63,6 +63,42 @@ class SheetsService:
         except Exception as e:
             print(f"[Sheets] save_order erreur: {e}")
 
+    def get_orders(self) -> list[dict]:
+        try:
+            ws = self._get_or_create_sheet("Commandes", [
+                "ID Commande", "Date", "Heure", "Nom Client",
+                "Téléphone", "Produits", "Total (FCFA)", "Statut"
+            ])
+            records = ws.get_all_values()
+            if len(records) <= 1:
+                return []
+            keys = ["id", "date", "heure", "nom", "telephone", "produits", "total", "statut"]
+            orders = []
+            for i, row in enumerate(records[1:], start=2):
+                if not row or not row[0]:
+                    continue
+                padded = row + [""] * (len(keys) - len(row))
+                order = dict(zip(keys, padded))
+                order["_row"] = i
+                orders.append(order)
+            return list(reversed(orders))
+        except Exception as e:
+            print(f"[Sheets] get_orders erreur: {e}")
+            return []
+
+    def update_order_status(self, order_id: str, status: str) -> bool:
+        try:
+            ws = self._get_or_create_sheet("Commandes", [])
+            records = ws.get_all_values()
+            for i, row in enumerate(records[1:], start=2):
+                if row and row[0] == order_id:
+                    ws.update_cell(i, 8, status)
+                    return True
+            return False
+        except Exception as e:
+            print(f"[Sheets] update_order_status erreur: {e}")
+            return False
+
     def update_stock(self, product_id: str, qty_sold: int):
         try:
             ws = self._get_or_create_sheet("Stock", [
@@ -80,6 +116,68 @@ class SheetsService:
                     break
         except Exception as e:
             print(f"[Sheets] update_stock erreur: {e}")
+
+    def update_stock_direct(self, product_id: str, new_stock: int) -> bool:
+        try:
+            ws = self._get_or_create_sheet("Stock", [
+                "ID Produit", "Catégorie", "Nom", "Prix (FCFA)", "Stock", "Seuil Alerte"
+            ])
+            records = ws.get_all_values()
+            for i, row in enumerate(records[1:], start=2):
+                if row and row[0] == product_id:
+                    ws.update_cell(i, 5, new_stock)
+                    return True
+            return False
+        except Exception as e:
+            print(f"[Sheets] update_stock_direct erreur: {e}")
+            return False
+
+    def get_stock(self) -> list[dict]:
+        try:
+            ws = self._get_or_create_sheet("Stock", [
+                "ID Produit", "Catégorie", "Nom", "Prix (FCFA)", "Stock", "Seuil Alerte"
+            ])
+            records = ws.get_all_values()
+            result = []
+            for i, row in enumerate(records[1:], start=2):
+                if not row or not row[0]:
+                    continue
+                try:
+                    stock = int(row[4]) if row[4] else 0
+                    threshold = int(row[5]) if len(row) > 5 and row[5] else 2
+                except ValueError:
+                    stock, threshold = 0, 2
+                result.append({
+                    "id": row[0],
+                    "categorie": row[1] if len(row) > 1 else "",
+                    "nom": row[2] if len(row) > 2 else "",
+                    "prix": row[3] if len(row) > 3 else "",
+                    "stock": stock,
+                    "seuil": threshold,
+                    "low": stock <= threshold,
+                    "_row": i,
+                })
+            return result
+        except Exception as e:
+            print(f"[Sheets] get_stock erreur: {e}")
+            return []
+
+    def get_stock_for_product(self, product_id: str) -> int | None:
+        try:
+            ws = self._get_or_create_sheet("Stock", [
+                "ID Produit", "Catégorie", "Nom", "Prix (FCFA)", "Stock", "Seuil Alerte"
+            ])
+            records = ws.get_all_values()
+            for row in records[1:]:
+                if row and row[0] == product_id:
+                    try:
+                        return int(row[4])
+                    except (ValueError, IndexError):
+                        return 0
+            return None
+        except Exception as e:
+            print(f"[Sheets] get_stock_for_product erreur: {e}")
+            return None
 
     def get_low_stock_products(self) -> list:
         try:

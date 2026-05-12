@@ -1,4 +1,4 @@
 .env
-*.json
+postiches-bot-*.json
 __pycache__/
 *.pyc

@@ -2,51 +2,56 @@ import httpx
 import config
 
 
+def _format_numbered(header: str, items: list[str]) -> str:
+    lines = [header, ""]
+    for i, item in enumerate(items, 1):
+        lines.append(f"{i}. {item}")
+    lines.append("\n_(Répondez avec le numéro de votre choix)_")
+    return "\n".join(lines)
+
+
 class WhatsAppService:
     def __init__(self):
         self._base_url = f"https://api.twilio.com/2010-04-01/Accounts/{config.TWILIO_ACCOUNT_SID}/Messages.json"
         self._from = f"whatsapp:{config.TWILIO_WHATSAPP_FROM}"
+        self._auth = (config.TWILIO_ACCOUNT_SID, config.TWILIO_AUTH_TOKEN)
+        self._client = httpx.AsyncClient(timeout=10.0)
+
+    async def close(self):
+        await self._client.aclose()
 
     async def send_text(self, to: str, text: str):
         await self._post(to, text)
 
-    async def send_list(self, to: str, body: str, button_label: str, sections: list):
-        # Twilio sandbox ne supporte pas les messages interactifs — fallback texte numéroté
-        lines = [body, ""]
+    async def send_list(self, to: str, body: str, _button_label: str, sections: list) -> list:
+        items = []
+        numbered_sections = []
         n = 1
         for section in sections:
+            numbered_rows = []
             for row in section.get("rows", []):
                 desc = f" — {row['description']}" if row.get("description") else ""
-                lines.append(f"{n}. {row['title']}{desc}")
-                row["_num"] = n
+                items.append(f"{row['title']}{desc}")
+                numbered_rows.append({**row, "_num": n})
                 n += 1
-        lines.append(f"\n_(Répondez avec le numéro de votre choix)_")
-        await self._post(to, "\n".join(lines))
+            numbered_sections.append({**section, "rows": numbered_rows})
+
+        await self._post(to, _format_numbered(body, items))
+        return numbered_sections
 
     async def send_buttons(self, to: str, body: str, buttons: list):
-        # Fallback texte numéroté
-        lines = [body, ""]
-        for i, b in enumerate(buttons[:3], 1):
-            lines.append(f"{i}. {b['title']}")
-        lines.append("\n_(Répondez avec le numéro de votre choix)_")
-        await self._post(to, "\n".join(lines))
+        items = [b["title"] for b in buttons[:3]]
+        await self._post(to, _format_numbered(body, items))
 
     async def mark_read(self, message_id: str):
         pass  # Twilio ne supporte pas mark_read
 
     async def _post(self, to: str, text: str):
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.post(
-                    self._base_url,
-                    data={
-                        "From": self._from,
-                        "To": f"whatsapp:{to}",
-                        "Body": text,
-                    },
-                    auth=(config.TWILIO_ACCOUNT_SID, config.TWILIO_AUTH_TOKEN),
-                )
-                if resp.status_code >= 400:
-                    print(f"[Twilio] Erreur HTTP {resp.status_code}: {resp.text}")
-        except Exception as e:
-            print(f"[Twilio] Exception: {e}")
+        to_normalized = to if to.startswith("whatsapp:") else f"whatsapp:{to}"
+        resp = await self._client.post(
+            self._base_url,
+            data={"From": self._from, "To": to_normalized, "Body": text},
+            auth=self._auth,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"[Twilio] Erreur HTTP {resp.status_code}: {resp.text}")

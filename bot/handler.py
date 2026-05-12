@@ -160,7 +160,15 @@ async def _dispatch(phone: str, text: str, session: Session, wa: WhatsAppService
             if not prod:
                 await wa.send_text(phone, "Produit introuvable. Tapez *menu* pour recommencer.")
                 return
-            if prod["stock"] == 0:
+            # Lire stock depuis Sheets (source de vérité) si disponible
+        try:
+            live_stock = _get_sheets().get_stock_for_product(prod_id)
+            if live_stock is not None:
+                prod = {**prod, "stock": live_stock}
+        except Exception:
+            pass
+
+        if prod["stock"] == 0:
                 await wa.send_text(
                     phone,
                     f"😔 Désolé, *{prod['name']}* est actuellement en rupture de stock.\n\nChoisissez un autre produit."
@@ -179,6 +187,13 @@ async def _dispatch(phone: str, text: str, session: Session, wa: WhatsAppService
         categories = _catalog.get("categories", {})
         cat = categories.get(session.selected_category, {})
         prod = cat.get("products", {}).get(session.selected_product_id)
+        if prod:
+            try:
+                live_stock = _get_sheets().get_stock_for_product(session.selected_product_id)
+                if live_stock is not None:
+                    prod = {**prod, "stock": live_stock}
+            except Exception:
+                pass
 
         try:
             qty = int(text)

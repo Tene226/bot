@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Postiches Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <nav class="bg-gray-900 text-white px-6 py-3 flex items-center justify-between">
+    <span class="font-bold text-lg">💇 Postiches Admin</span>
+    <div class="flex gap-6 text-sm">
+      <a href="/admin/commandes" class="hover:text-yellow-300">Commandes</a>
+      <a href="/admin/stock" class="hover:text-yellow-300">Stock</a>
+      <a href="/admin/logout" class="hover:text-red-300">Déconnexion</a>
+    </div>
+  </nav>
+  <main class="max-w-6xl mx-auto p-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
